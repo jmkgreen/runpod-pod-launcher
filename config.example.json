@@ -1,0 +1,26 @@
+{
+  "name": "my-watched-runpod-pod",
+  "gpu_type_ids": [
+    "NVIDIA GeForce RTX 4090",
+    "NVIDIA RTX 6000 Ada Generation"
+  ],
+  "data_center_ids": [
+    "EU-RO-1"
+  ],
+  "network_volume_id": "replace-with-your-network-volume-id",
+  "template_id": "replace-with-your-template-id",
+  "gpu_count": 1,
+  "cloud_type": "ALL",
+  "container_disk_in_gb": 50,
+  "volume_in_gb": null,
+  "volume_mount_path": "/workspace",
+  "ports": "8888/http,22/tcp",
+  "start_ssh": true,
+  "start_jupyter": false,
+  "interval_seconds": 120,
+  "jitter": 0.15,
+  "max_attempts": null,
+  "min_vcpu_count": 2,
+  "min_memory_in_gb": 15,
+  "allowed_cuda_versions": []
+}
