@@ -1,26 +1,89 @@
 {
+  "_docs": {
+    "how_to_use": [
+      "Copy this file to config.json, then replace the placeholder IDs below.",
+      "Keys beginning with _ are documentation only. The launcher ignores them.",
+      "gpu_type_ids and data_center_ids are ordered preference lists. The first available match wins.",
+      "Network volumes are tied to a region/datacenter, so keep data_center_ids compatible with your volume.",
+      "Set either template_id or image_name. template_id is usually easiest for repeat launches.",
+      "Keep interval_seconds kind. 120 seconds with jitter is a good default when stock is tight."
+    ],
+    "audit_log": "Every check is appended to logs/runpod-launch-attempts.jsonl unless you pass --log.",
+    "dry_run": "Use python .\\launch_pod_when_available.py --dry-run to check one stock snapshot without launching."
+  },
+  "_constants": {
+    "cloud_types": {
+      "all": "ALL",
+      "secure": "SECURE",
+      "community": "COMMUNITY"
+    },
+    "common_gpu_type_ids": {
+      "rtx_4090": "NVIDIA GeForce RTX 4090",
+      "rtx_5090": "NVIDIA GeForce RTX 5090",
+      "rtx_4000_ada": "NVIDIA RTX 4000 Ada Generation",
+      "rtx_6000_ada": "NVIDIA RTX 6000 Ada Generation",
+      "l40s": "NVIDIA L40S",
+      "a40": "NVIDIA A40",
+      "a100_40gb": "NVIDIA A100 40GB PCIe",
+      "a100_80gb": "NVIDIA A100-SXM4-80GB",
+      "h100_pcie": "NVIDIA H100 PCIe",
+      "h100_sxm": "NVIDIA H100 80GB HBM3"
+    },
+    "example_data_center_ids": {
+      "us_georgia": "US-GA-1",
+      "us_kansas": "US-KS-2",
+      "eu_romania": "EU-RO-1",
+      "eu_czech_republic": "EU-CZ-1"
+    },
+    "example_ports": {
+      "ssh_only": "22/tcp",
+      "jupyter_and_ssh": "8888/http,22/tcp",
+      "comfyui_and_ssh": "8188/http,22/tcp"
+    },
+    "example_mount_paths": {
+      "workspace": "/workspace",
+      "runpod_volume": "/runpod-volume"
+    }
+  },
   "name": "my-watched-runpod-pod",
+  "_name_note": "Human-readable Pod name shown in Runpod.",
   "gpu_type_ids": [
     "NVIDIA GeForce RTX 4090",
     "NVIDIA RTX 6000 Ada Generation"
   ],
+  "_gpu_type_ids_note": "Use values from _constants.common_gpu_type_ids or from Runpod's GPU list. This list is tried in order.",
   "data_center_ids": [
     "EU-RO-1"
   ],
+  "_data_center_ids_note": "Use only datacenters where your network volume is available. Leave as [] to allow any datacenter, but that usually does not work with a region-specific network volume.",
   "network_volume_id": "replace-with-your-network-volume-id",
+  "_network_volume_id_note": "Find this in Runpod Console > Storage / Network Volumes, or via runpodctl network-volume list.",
   "template_id": "replace-with-your-template-id",
+  "_template_id_note": "Use this for a saved Runpod template. If using image_name instead, remove template_id or set it to null.",
+  "image_name": null,
+  "_image_name_note": "Optional Docker image alternative, for example runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404.",
   "gpu_count": 1,
   "cloud_type": "ALL",
+  "_cloud_type_note": "Usually ALL. Use SECURE or COMMUNITY if you want to restrict the cloud type.",
+  "secure_cloud": null,
+  "_secure_cloud_note": "Set true when cloud_type is SECURE so stock checks look only at secure cloud availability. Leave null for ALL or COMMUNITY.",
   "container_disk_in_gb": 50,
+  "_container_disk_in_gb_note": "Ephemeral container disk. Your network volume is separate.",
   "volume_in_gb": null,
+  "_volume_in_gb_note": "Leave null when using network_volume_id unless you also want ordinary pod volume storage.",
   "volume_mount_path": "/workspace",
   "ports": "8888/http,22/tcp",
+  "_ports_note": "Comma-separated exposed ports. See _constants.example_ports.",
   "start_ssh": true,
   "start_jupyter": false,
-  "interval_seconds": 120,
+  "interval_seconds": 30,
+  "_interval_seconds_note": "Base delay between checks. The script adds jitter so it does not hammer the API on an exact cadence.",
   "jitter": 0.15,
+  "_jitter_note": "0.15 means each sleep varies by +/- 15 percent.",
   "max_attempts": null,
+  "_max_attempts_note": "Set to a number for testing, or leave null to keep checking until launch.",
   "min_vcpu_count": 2,
   "min_memory_in_gb": 15,
-  "allowed_cuda_versions": []
+  "allowed_cuda_versions": [],
+  "_allowed_cuda_versions_note": "Leave [] to accept any CUDA version. Example: [\"12.1\", \"12.4\"]."
 }

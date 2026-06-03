@@ -37,10 +37,18 @@ The script uses the Runpod GraphQL API directly:
    - `template_id` or `image_name`: what the Pod should run.
    - `interval_seconds`: keep this polite. The default is 120 seconds.
 
+   The example config includes `_docs`, `_constants`, and `_..._note` fields. They are there to make the file easier to edit, and the launcher ignores them.
+
 3. Set your API key:
 
    ```powershell
    $env:RUNPOD_API_KEY = "your-runpod-api-key"
+   ```
+
+   Or create `.local.env`, which is ignored by git:
+
+   ```text
+   RUNPOD_API_KEY=your-runpod-api-key
    ```
 
 4. Test selection once without launching:

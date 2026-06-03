@@ -18,6 +18,7 @@ from typing import Any
 
 RUNPOD_GRAPHQL_URL = "https://api.runpod.io/graphql"
 DEFAULT_CONFIG = "config.json"
+DEFAULT_ENV_FILE = ".local.env"
 DEFAULT_LOG = "logs/runpod-launch-attempts.jsonl"
 DEFAULT_INTERVAL_SECONDS = 120
 DEFAULT_JITTER = 0.15
@@ -95,6 +96,27 @@ def load_config(path: Path) -> dict[str, Any]:
         raise SystemExit("Set either template_id or image_name in the config.")
 
     return config
+
+
+def load_env_file(path: Path) -> None:
+    if not path.exists():
+        return
+
+    with path.open("r", encoding="utf-8") as handle:
+        for line_number, raw_line in enumerate(handle, start=1):
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[len("export ") :].strip()
+            if "=" not in line:
+                raise SystemExit(f"Invalid env line in {path}:{line_number}. Expected KEY=value.")
+
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
 
 
 def normalize_list(value: Any) -> list[str]:
@@ -326,13 +348,15 @@ def run(config: dict[str, Any], api_key: str, log_path: Path, dry_run: bool) -> 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=DEFAULT_CONFIG, help=f"Path to config JSON. Default: {DEFAULT_CONFIG}")
+    parser.add_argument("--env-file", default=DEFAULT_ENV_FILE, help=f"Path to local env file. Default: {DEFAULT_ENV_FILE}")
     parser.add_argument("--log", default=DEFAULT_LOG, help=f"Path to JSONL audit log. Default: {DEFAULT_LOG}")
     parser.add_argument("--dry-run", action="store_true", help="Check stock and selection logic once without launching a pod.")
     args = parser.parse_args()
 
+    load_env_file(Path(args.env_file))
     api_key = os.environ.get("RUNPOD_API_KEY")
     if not api_key:
-        raise SystemExit("Set RUNPOD_API_KEY in your environment before running this script.")
+        raise SystemExit("Set RUNPOD_API_KEY in your environment or .local.env before running this script.")
 
     config = load_config(Path(args.config))
     return run(config, api_key, Path(args.log), args.dry_run)
